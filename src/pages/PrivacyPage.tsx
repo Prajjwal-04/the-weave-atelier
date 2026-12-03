@@ -6,8 +6,8 @@ export const PrivacyPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen text-atelier-softblack">
       <SEO
-        title="Privacy Policy"
-        description="Understand how Prasri Rugs collects, protects, and handles personal information, payment processing data, and bespoke sizing requests."
+        title="Privacy Policy | PRASRI RUGS"
+        description="How Prasri Rugs in Bhadohi, India collects, safeguards, and uses personal details for custom rug inquiries, payment processing, and worldwide order delivery."
         canonicalPath="/privacy"
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">

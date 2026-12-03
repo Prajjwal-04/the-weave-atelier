@@ -216,8 +216,8 @@ export const ShopPage: React.FC = () => {
       };
     }
     return {
-      seoTitle: 'Shop All Contemporary Rugs — Handcrafted Wool & Silk Collections',
-      seoDescription: 'Discover our complete gallery of contemporary hand-tufted, hand-knotted, and flatweave wool rugs handcrafted in Bhadohi, India. Ready to ship and bespoke custom sizing.',
+      seoTitle: 'Shop Contemporary Handmade Rugs | PRASRI RUGS',
+      seoDescription: 'Browse 24 hand-knotted and hand-tufted wool rugs crafted in Bhadohi, India across warm ivory, oatmeal, sage, terracotta, and indigo palettes. Ready to ship worldwide or made to custom size.',
       seoCanonical: '/shop',
     };
   }, [searchQuery, selectedCollection, selectedTechnique, selectedAvailability]);

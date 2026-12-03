@@ -1,32 +1,9 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { productService, sanitizeProductImage, sanitizeProductVariant } from '../services/productService';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { productService } from '../services/productService';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { emailService } from '../services/emailService';
 import { Product } from '../types';
 import { PRODUCTS as INITIAL_PRODUCTS } from '../data/products';
-
-const getInitialProducts = (): Product[] => {
-  try {
-    const saved = localStorage.getItem('twa_products_db');
-    if (saved) {
-      const parsed: any[] = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed.map((p) => ({
-          ...p,
-          images: (p.images && p.images.length > 0)
-            ? p.images.map(sanitizeProductImage)
-            : [sanitizeProductImage(null)],
-          variants: (p.variants && p.variants.length > 0)
-            ? p.variants.map((v: any, idx: number) => sanitizeProductVariant(v, idx, p.slug))
-            : [sanitizeProductVariant(null, 0, p.slug)],
-        }));
-      }
-    }
-  } catch (err) {
-    console.error('Error parsing initial local products:', err);
-  }
-  return INITIAL_PRODUCTS;
-};
 
 const getInitialInventoryMap = (initialProds: Product[]): Record<string, number> => {
   const map: Record<string, number> = {};
@@ -59,14 +36,29 @@ interface InventoryContextType {
 
 const InventoryContext = createContext<InventoryContextType | undefined>(undefined);
 
-export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [products, setProducts] = useState<Product[]>(getInitialProducts);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [inventoryMap, setInventoryMap] = useState<Record<string, number>>(() => getInitialInventoryMap(getInitialProducts()));
-  const [stockSubscriptions, setStockSubscriptions] = useState<Record<string, string[]>>(() => {
-    const saved = localStorage.getItem('twa_stock_subs');
-    return saved ? JSON.parse(saved) : {};
-  });
+export const InventoryProvider: React.FC<{ children: React.ReactNode; initialProducts?: Product[] }> = ({
+  children,
+  initialProducts,
+}) => {
+  const seedProducts = initialProducts && initialProducts.length > 0 ? initialProducts : INITIAL_PRODUCTS;
+  const [products, setProducts] = useState<Product[]>(seedProducts);
+  const [isLoading, setIsLoading] = useState<boolean>(typeof window !== 'undefined');
+  const [inventoryMap, setInventoryMap] = useState<Record<string, number>>(() => getInitialInventoryMap(seedProducts));
+  const [stockSubscriptions, setStockSubscriptions] = useState<Record<string, string[]>>({});
+  const subsHydratedRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('twa_stock_subs');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          setStockSubscriptions(parsed);
+        }
+      }
+    } catch (_) {}
+    subsHydratedRef.current = true;
+  }, []);
 
   const loadStockAndProducts = useCallback(async () => {
     setIsLoading(true);
@@ -146,7 +138,10 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [loadStockAndProducts]);
 
   useEffect(() => {
-    localStorage.setItem('twa_stock_subs', JSON.stringify(stockSubscriptions));
+    if (!subsHydratedRef.current) return;
+    try {
+      localStorage.setItem('twa_stock_subs', JSON.stringify(stockSubscriptions));
+    } catch (_) {}
   }, [stockSubscriptions]);
 
   const addProduct = async (newProd: Omit<Product, 'id'>): Promise<Product> => {

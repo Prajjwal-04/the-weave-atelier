@@ -7,8 +7,8 @@ export const TermsPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen text-atelier-softblack">
       <SEO
-        title="Terms & Conditions"
-        description="Review the terms and conditions governing purchases, bespoke commissions, international transit, and service agreements at Prasri Rugs."
+        title="Terms & Conditions | PRASRI RUGS"
+        description="Terms and conditions for ready-to-ship purchases, bespoke custom rug commissions, international air transit, and returns at Prasri Rugs in Bhadohi, India."
         canonicalPath="/terms"
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">

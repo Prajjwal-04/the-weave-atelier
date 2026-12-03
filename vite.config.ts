@@ -62,7 +62,7 @@ function razorpayApiPlugin(): Plugin {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ command, mode, isSsrBuild }) => {
   // Load all environment variables (including non-VITE_ ones) into process.env for the dev server
   const env = loadEnv(mode, process.cwd(), '');
   process.env = { ...process.env, ...env };
@@ -81,15 +81,17 @@ export default defineConfig(({ command, mode }) => {
     },
     build: {
       chunkSizeWarningLimit: 1200,
-      rollupOptions: {
-        output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-            'vendor-icons': ['lucide-react'],
-            'vendor-supabase': ['@supabase/supabase-js'],
+      rollupOptions: isSsrBuild
+        ? undefined
+        : {
+            output: {
+              manualChunks: {
+                'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+                'vendor-icons': ['lucide-react'],
+                'vendor-supabase': ['@supabase/supabase-js'],
+              },
+            },
           },
-        },
-      },
     },
   };
 });

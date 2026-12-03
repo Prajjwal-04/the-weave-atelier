@@ -46,8 +46,8 @@ export const ShippingReturnsPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
-        title="Shipping & Returns Policy"
-        description="Worldwide express insured air shipping directly from our Bhadohi atelier to 50+ countries. 14-day return policy and doorstep delivery tracking."
+        title="Worldwide Shipping & 14-Day Returns | PRASRI RUGS"
+        description="Insured express air delivery from Bhadohi, India to 50+ countries with door-to-door tracking and 14-day returns on ready-to-ship handmade wool rugs."
         canonicalPath="/shipping-returns"
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">

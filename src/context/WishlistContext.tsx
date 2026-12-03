@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 
 interface WishlistContextType {
   wishlistIds: string[];
@@ -11,13 +11,27 @@ interface WishlistContextType {
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
 export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
-    const saved = localStorage.getItem('twa_wishlist');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
+  const hydratedRef = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem('twa_wishlist', JSON.stringify(wishlistIds));
+    try {
+      const saved = localStorage.getItem('twa_wishlist');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setWishlistIds(parsed);
+        }
+      }
+    } catch (_) {}
+    hydratedRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    try {
+      localStorage.setItem('twa_wishlist', JSON.stringify(wishlistIds));
+    } catch (_) {}
   }, [wishlistIds]);
 
   const toggleWishlist = (productId: string) => {

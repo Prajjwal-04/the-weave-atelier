@@ -68,8 +68,8 @@ export const SizeGuidePage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
-        title="Interactive Rug Size & Placement Guide"
-        description="Master interior rug placement proportions for living rooms, bedrooms, and dining spaces. Compare 5x8, 6x9, 8x10, 9x12 and custom sizing."
+        title="Rug Size & Room Placement Guide | PRASRI RUGS"
+        description="Compare 5x8, 6x9, 8x10, 9x12, and bespoke rug proportions for living rooms, dining spaces, and bedrooms, made to size in Bhadohi and shipped worldwide."
         canonicalPath="/size-guide"
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">

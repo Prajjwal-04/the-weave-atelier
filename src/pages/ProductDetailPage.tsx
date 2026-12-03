@@ -24,7 +24,38 @@ import { StockBadge } from '../components/product/StockBadge';
 import { CustomSizeModal } from '../components/product/CustomSizeModal';
 import { ProductCard } from '../components/product/ProductCard';
 import { RoomScaleVisualizer } from '../components/product/RoomScaleVisualizer';
-import { SEO } from '../components/common/SEO';
+import { SEO, toAbsoluteUrl } from '../components/common/SEO';
+
+const formatProductPalette = (colors?: string[]): string => {
+  if (!colors || colors.length === 0) return '';
+  const cleaned = colors
+    .map((c) => c.trim().replace(/^and\s+/i, '').replace(/\.$/, '').toLowerCase())
+    .filter(Boolean);
+  if (cleaned.length <= 1) return cleaned[0] || '';
+  return `${cleaned.slice(0, -1).join(', ')}, and ${cleaned[cleaned.length - 1]}`;
+};
+
+const formatMaterialPhrase = (raw: string): string => {
+  return raw
+    .trim()
+    .replace(/\bBlended Wool\b/g, 'blended wool')
+    .replace(/\bPure Wool\b/g, 'pure wool')
+    .replace(/\bWool\b/g, 'wool')
+    .replace(/\bSilk\b/g, 'silk')
+    .replace(/\bViscose\b/g, 'viscose');
+};
+
+const buildProductSeoDescription = (product: Product): string => {
+  const construction = product.technique ? product.technique.toLowerCase() : 'handmade';
+  const material = formatMaterialPhrase(product.materialComposition || product.material || 'wool');
+  const palette = formatProductPalette(product.colors);
+  const origin = product.origin || 'Bhadohi, India';
+
+  if (palette) {
+    return `${product.name} is a ${construction} ${material} rug crafted in ${origin} in tones of ${palette}. Ready to ship worldwide or made to custom size.`;
+  }
+  return `${product.name} is a ${construction} ${material} rug crafted in ${origin}. Ready to ship worldwide or made to custom size.`;
+};
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -174,9 +205,10 @@ export const ProductDetailPage: React.FC = () => {
     return (
       <div className="pt-36 pb-28 text-center bg-atelier-ivory min-h-screen px-4">
         <SEO
-          title="Rug Not Found — Atelier Catalog"
+          title="Rug Piece Not Found | PRASRI RUGS"
           description="The requested artisan rug is currently unavailable or has been archived. Explore our full catalog of contemporary handmade rugs."
-          canonicalPath="/shop"
+          canonicalPath={`/product/${slug || ''}`}
+          noindex
         />
         <div className="max-w-md mx-auto space-y-6 bg-atelier-cream border border-atelier-parchment p-10 shadow-subtle">
           <div className="text-[10px] tracking-widest uppercase text-atelier-taupe font-mono">
@@ -267,34 +299,42 @@ export const ProductDetailPage: React.FC = () => {
   // Related products from same collection or technique
   const relatedProducts = (products || []).filter((p) => product && p.id !== product.id).slice(0, 4);
 
+  const materialLabel = product.material === '100% Pure Wool' ? 'Pure Wool' : 'Wool';
+  const hasVisiblePrice = typeof activeVariant.priceUSD === 'number' && activeVariant.priceUSD > 0;
+  const productJsonLd: Record<string, any> = {
+    '@context': 'https://schema.org/',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description,
+    image: (product.images || []).map((img) => toAbsoluteUrl(img.url)),
+    material: product.materialComposition || product.material,
+    sku: activeVariant.sku,
+    brand: {
+      '@type': 'Brand',
+      name: 'Prasri Rugs',
+    },
+  };
+
+  if (hasVisiblePrice) {
+    productJsonLd.offers = {
+      '@type': 'Offer',
+      url: `https://www.prasrirugs.com/product/${product.slug}`,
+      priceCurrency: 'USD',
+      price: activeVariant.priceUSD,
+      availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+      itemCondition: 'https://schema.org/NewCondition',
+    };
+  }
+
   return (
     <div className="pt-20 sm:pt-24 pb-20 bg-atelier-ivory min-h-screen">
       <SEO
-        title={`${product.name} — Handcrafted ${product.technique} Wool Rug`}
-        description={product.description || product.subtitle || `Handcrafted ${product.technique} rug from Bhadohi, India.`}
+        title={`${product.name}: ${product.technique} ${materialLabel} Rug | PRASRI RUGS`}
+        description={buildProductSeoDescription(product)}
         canonicalPath={`/product/${product.slug}`}
         image={product.images?.[0]?.url}
         type="product"
-        jsonLd={{
-          '@context': 'https://schema.org/',
-          '@type': 'Product',
-          name: product.name,
-          image: (product.images || []).map((img) => img.url),
-          description: product.description,
-          sku: activeVariant.sku,
-          brand: {
-            '@type': 'Brand',
-            name: 'Prasri Rugs',
-          },
-          offers: {
-            '@type': 'Offer',
-            url: `https://www.prasrirugs.com/product/${product.slug}`,
-            priceCurrency: 'USD',
-            price: activeVariant.priceUSD,
-            availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
-            itemCondition: 'https://schema.org/NewCondition',
-          },
-        }}
+        jsonLd={productJsonLd}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}

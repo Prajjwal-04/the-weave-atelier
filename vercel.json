@@ -1,4 +1,6 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/atelier",
@@ -29,6 +31,31 @@
       "source": "/journal/quiet-luxury-in-modern-interiors",
       "destination": "/journal",
       "permanent": true
+    },
+    {
+      "source": "/product/arbor-flow-sculpted-wool-rug",
+      "destination": "/product/arbor-flow",
+      "permanent": true
+    },
+    {
+      "source": "/product/kanso-minimalist-linear-rug",
+      "destination": "/product/sabhya",
+      "permanent": true
+    },
+    {
+      "source": "/product/varanasi-serenade-hand-knotted-rug",
+      "destination": "/product/the-artisan-mosaic",
+      "permanent": true
+    },
+    {
+      "source": "/product/botanica-umber-hand-tufted-rug",
+      "destination": "/product/verdant",
+      "permanent": true
+    },
+    {
+      "source": "/product/bhadohi-earth-reversible-flatweave",
+      "destination": "/product/earthscape",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -45,8 +72,40 @@
       "destination": "/api/razorpay-callback"
     },
     {
-      "source": "/((?!api/|.*\\..*).*)",
-      "destination": "/index.html"
+      "source": "/cart",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/wishlist",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/order-confirmation",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/order-tracking",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/track-order",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": "/spa.html"
     }
   ]
 }

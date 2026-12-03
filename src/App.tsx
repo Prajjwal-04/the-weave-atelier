@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Product } from './types';
 
 // Providers
 import { CurrencyProvider } from './context/CurrencyContext';
@@ -107,20 +108,26 @@ const AppContent: React.FC = () => {
   );
 };
 
+export const AppShell: React.FC<{ initialProducts?: Product[] }> = ({ initialProducts }) => {
+  return (
+    <CurrencyProvider>
+      <InventoryProvider initialProducts={initialProducts}>
+        <WishlistProvider>
+          <CartProvider>
+            <AuthProvider>
+              <AppContent />
+            </AuthProvider>
+          </CartProvider>
+        </WishlistProvider>
+      </InventoryProvider>
+    </CurrencyProvider>
+  );
+};
+
 export const App: React.FC = () => {
   return (
     <Router>
-      <CurrencyProvider>
-        <InventoryProvider>
-          <WishlistProvider>
-            <CartProvider>
-              <AuthProvider>
-                <AppContent />
-              </AuthProvider>
-            </CartProvider>
-          </WishlistProvider>
-        </InventoryProvider>
-      </CurrencyProvider>
+      <AppShell />
     </Router>
   );
 };

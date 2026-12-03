@@ -7,8 +7,8 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
-        title="About Us — Heritage & Artisans of Bhadohi"
-        description="Discover the story behind Prasri Rugs. An independent artisan atelier dedicated to crafting contemporary handmade wool rugs in Bhadohi, India."
+        title="About Prasri Rugs: Bhadohi Heritage & Artisans | PRASRI RUGS"
+        description="Independent artisan rug atelier in Bhadohi, India weaving hand-knotted and hand-tufted wool rugs with unbleached cotton foundations and natural tones. Made to standard or custom dimensions and shipped worldwide."
         canonicalPath="/about"
         image="/images/narrative/stage-03-loom-at-work.jpg"
       />

@@ -6,32 +6,34 @@
 /product/botanica-umber-hand-tufted-rug /product/verdant 301
 /product/bhadohi-earth-reversible-flatweave /product/earthscape 301
 
-# Core Atelier Pages to index.html (200)
-/shop /index.html 200
-/product/* /index.html 200
-/collections /index.html 200
-/collections/* /index.html 200
-/custom-rugs /index.html 200
-/the-atelier /index.html 200
-/about /index.html 200
-/craft /index.html 200
-/journal /index.html 200
-/journal/* /index.html 200
-/size-guide /index.html 200
-/rug-care /index.html 200
-/shipping-returns /index.html 200
-/terms /index.html 200
-/privacy /index.html 200
-/wishlist /index.html 200
-/contact /index.html 200
-/cart /index.html 200
-/checkout /index.html 200
-/order-confirmation /index.html 200
-/order-tracking /index.html 200
-/track-order /index.html 200
-/account /index.html 200
-/admin /index.html 200
-/admin/* /index.html 200
+# Core Atelier Pages to pre-rendered HTML (200)
+/shop /shop.html 200
+/product/:slug /product/:slug.html 200
+/collections /collections.html 200
+/collections/:slug /collections/:slug.html 200
+/custom-rugs /custom-rugs.html 200
+/the-atelier /the-atelier.html 200
+/about /about.html 200
+/craft /craft.html 200
+/journal /journal.html 200
+/journal/:slug /journal/:slug.html 200
+/size-guide /size-guide.html 200
+/rug-care /rug-care.html 200
+/shipping-returns /shipping-returns.html 200
+/terms /terms.html 200
+/privacy /privacy.html 200
+/contact /contact.html 200
 
-# SPA Catch-All fallback: ensures trailing slashes, deep links, and client routes resolve properly
-/* /index.html 200
+# Interactive Client-Only Routes (noindex SPA shell)
+/wishlist /spa.html 200
+/cart /spa.html 200
+/checkout /spa.html 200
+/order-confirmation /spa.html 200
+/order-tracking /spa.html 200
+/track-order /spa.html 200
+/account /spa.html 200
+/admin /spa.html 200
+/admin/* /spa.html 200
+
+# Real 404 for unknown routes (prevents soft 404)
+/* /404.html 404

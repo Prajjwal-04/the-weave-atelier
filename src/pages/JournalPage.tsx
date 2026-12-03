@@ -22,7 +22,7 @@ export const JournalPage: React.FC = () => {
     return (
       <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
         <SEO
-          title={article.title}
+          title={`${article.title} | PRASRI RUGS`}
           description={article.excerpt}
           canonicalPath={`/journal/${article.slug}`}
           image={article.heroImage}
@@ -136,8 +136,8 @@ export const JournalPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
-        title="The Journal & Inquiries"
-        description="Essays on Indian carpet heritage, natural living fibers, sizing principles, and answers to common atelier questions."
+        title="The Journal & Atelier Inquiries | PRASRI RUGS"
+        description="Essays on Bhadohi hand-knotted and hand-tufted carpet craft, natural wool fibers, rug sizing principles, and atelier FAQs. Ships worldwide."
         canonicalPath="/journal"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">

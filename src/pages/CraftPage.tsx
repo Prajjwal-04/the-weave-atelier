@@ -7,8 +7,8 @@ export const CraftPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
-        title="The Craft of the Loom — Hand-Knotted & Hand-Tufted Techniques"
-        description="Explore the handmade carpet making process in Bhadohi, India: hand-knotting, hand-tufting, flatweave construction, hand-shearing, and river washing."
+        title="The Craft of the Loom: Hand-Knotted & Hand-Tufted | PRASRI RUGS"
+        description="Explore hand-knotted, hand-tufted, and flatweave wool rug making in Bhadohi, India, from mineral dyeing to soft-water washing. Available in standard or custom sizes worldwide."
         canonicalPath="/craft"
         image="/images/craft/hand-knotting.jpg"
       />

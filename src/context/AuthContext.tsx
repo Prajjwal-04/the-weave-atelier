@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Order, CustomQuoteRequest } from '../types';
 import { orderService } from '../services/orderService';
 import { quoteService } from '../services/quoteService';
@@ -61,22 +61,25 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    const saved = localStorage.getItem('twa_user');
-    if (saved) {
-      try {
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('twa_user');
+      if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.email) {
           const isOwner = isStoreOwnerEmail(parsed.email);
-          return {
+          setUser({
             ...parsed,
             isAdmin: isOwner,
-          };
+          });
         }
-      } catch (_) {}
-    }
-    return null;
-  });
+      }
+    } catch (_) {}
+    hydratedRef.current = true;
+  }, []);
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [customQuotes, setCustomQuotes] = useState<CustomQuoteRequest[]>([]);
@@ -187,6 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     if (user) {
       localStorage.setItem('twa_user', JSON.stringify(user));
       if (user.isAdmin || isStoreOwnerEmail(user.email)) {

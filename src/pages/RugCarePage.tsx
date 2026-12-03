@@ -50,8 +50,8 @@ export const RugCarePage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
-        title="Rug Care & Wool Maintenance Guide"
-        description="Essential maintenance guidelines for handcrafted wool rugs: vacuuming, stain removal, fiber shedding, rotation, and longevity preservation."
+        title="Wool Rug Care & Maintenance Guide | PRASRI RUGS"
+        description="Care handbook for hand-knotted and hand-tufted wool rugs crafted in Bhadohi, covering suction vacuuming, spill blotting, seasonal rotation, and storage. Ships worldwide."
         canonicalPath="/rug-care"
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">

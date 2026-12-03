@@ -23,6 +23,9 @@ export interface LiveRatesResult {
  * Retrieves valid cached rates from localStorage if within the TTL.
  */
 export const getCachedRates = (): LiveRatesResult | null => {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return null;
+  }
   try {
     const cachedRatesStr = localStorage.getItem(CACHE_KEY_RATES);
     const cachedTimestampStr = localStorage.getItem(CACHE_KEY_TIMESTAMP);

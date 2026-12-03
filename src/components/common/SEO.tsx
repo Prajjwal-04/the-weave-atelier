@@ -1,36 +1,107 @@
-import React, { useEffect } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 
-interface SEOProps {
+export interface HeadData {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  ogUrl: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  ogType: 'website' | 'article' | 'product';
+  twitterTitle: string;
+  twitterDescription: string;
+  robots: string;
+  jsonLd?: Record<string, any> | Record<string, any>[];
+}
+
+export interface SEOProps {
   title?: string;
   description?: string;
   canonicalPath?: string;
   image?: string;
   type?: 'website' | 'article' | 'product';
-  jsonLd?: Record<string, any>;
+  ogTitle?: string;
+  ogDescription?: string;
+  twitterDescription?: string;
+  noindex?: boolean;
+  robotsContent?: string;
+  jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
-const BASE_URL = 'https://www.prasrirugs.com';
+export const BASE_URL = 'https://www.prasrirugs.com';
 const DEFAULT_IMAGE = `${BASE_URL}/images/hero/hero-main.jpg`;
 const DEFAULT_TITLE = 'PRASRI RUGS — Artisan Rugs for Architectural Spaces';
 const DEFAULT_DESCRIPTION =
   'Contemporary rugs, rooted in Indian craftsmanship. Handcrafted slowly in Bhadohi, India for discerning architectural spaces worldwide. Ready-to-ship collections and bespoke custom sizing.';
+const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
-export const SEO: React.FC<SEOProps> = ({
+export const SEOHeadContext = createContext<{ setHead: (head: HeadData) => void } | null>(null);
+
+export const toAbsoluteUrl = (pathOrUrl: string): string => {
+  if (!pathOrUrl) return DEFAULT_IMAGE;
+  if (pathOrUrl.startsWith('http://') || pathOrUrl.startsWith('https://')) {
+    return pathOrUrl;
+  }
+  const clean = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  return `${BASE_URL}${clean}`;
+};
+
+export const buildHeadData = ({
   title,
   description = DEFAULT_DESCRIPTION,
   canonicalPath = '',
   image = DEFAULT_IMAGE,
   type = 'website',
+  ogTitle,
+  ogDescription,
+  twitterDescription,
+  noindex = false,
+  robotsContent,
   jsonLd,
-}) => {
-  useEffect(() => {
-    // 1. Update Title (prevent double suffixing of PRASRI RUGS)
-    const formattedTitle = title
-      ? (title.includes('PRASRI RUGS') ? title : `${title} — PRASRI RUGS`)
-      : DEFAULT_TITLE;
-    document.title = formattedTitle;
+}: SEOProps): HeadData => {
+  const formattedTitle = title
+    ? title.includes('PRASRI RUGS')
+      ? title
+      : `${title} | PRASRI RUGS`
+    : DEFAULT_TITLE;
 
-    // 2. Helper to set or update meta tag
+  const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+  const canonicalUrl = `${BASE_URL}${cleanPath === '/' ? '/' : cleanPath}`;
+  const fullImageUrl = toAbsoluteUrl(image);
+  const resolvedOgTitle = ogTitle || formattedTitle;
+  const resolvedOgDescription = ogDescription || description;
+  const resolvedTwitterDescription = twitterDescription || resolvedOgDescription;
+  const robots = noindex ? 'noindex, follow' : robotsContent || DEFAULT_ROBOTS;
+
+  return {
+    title: formattedTitle,
+    description,
+    canonicalUrl,
+    ogUrl: canonicalUrl,
+    ogTitle: resolvedOgTitle,
+    ogDescription: resolvedOgDescription,
+    ogImage: fullImageUrl,
+    ogType: type,
+    twitterTitle: resolvedOgTitle,
+    twitterDescription: resolvedTwitterDescription,
+    robots,
+    jsonLd,
+  };
+};
+
+export const SEO: React.FC<SEOProps> = (props) => {
+  const headContext = useContext(SEOHeadContext);
+  const head = buildHeadData(props);
+
+  // Register synchronously during SSR render
+  if (headContext) {
+    headContext.setHead(head);
+  }
+
+  useEffect(() => {
+    document.title = head.title;
+
     const setMetaTag = (selector: string, attrName: string, attrVal: string, content: string) => {
       let element = document.querySelector(selector);
       if (!element) {
@@ -41,15 +112,10 @@ export const SEO: React.FC<SEOProps> = ({
       element.setAttribute('content', content);
     };
 
-    // 3. Primary Meta Tags & Crawler Directives
-    setMetaTag('meta[name="description"]', 'name', 'description', description);
-    setMetaTag('meta[name="title"]', 'name', 'title', formattedTitle);
-    setMetaTag('meta[name="robots"]', 'name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
-    setMetaTag('meta[name="googlebot"]', 'name', 'googlebot', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
-
-    // 4. Canonical Tag (Always points to https://www.prasrirugs.com + canonicalPath)
-    const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
-    const canonicalUrl = `${BASE_URL}${cleanPath === '/' ? '' : cleanPath}`;
+    setMetaTag('meta[name="description"]', 'name', 'description', head.description);
+    setMetaTag('meta[name="title"]', 'name', 'title', head.title);
+    setMetaTag('meta[name="robots"]', 'name', 'robots', head.robots);
+    setMetaTag('meta[name="googlebot"]', 'name', 'googlebot', head.robots);
 
     let canonicalEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonicalEl) {
@@ -57,37 +123,46 @@ export const SEO: React.FC<SEOProps> = ({
       canonicalEl.setAttribute('rel', 'canonical');
       document.head.appendChild(canonicalEl);
     }
-    canonicalEl.setAttribute('href', canonicalUrl);
+    canonicalEl.setAttribute('href', head.canonicalUrl);
 
-    // 5. OpenGraph Tags
-    const fullImageUrl = image.startsWith('http') ? image : `${BASE_URL}${image.startsWith('/') ? '' : '/'}${image}`;
-    setMetaTag('meta[property="og:type"]', 'property', 'og:type', type);
-    setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
-    setMetaTag('meta[property="og:title"]', 'property', 'og:title', formattedTitle);
-    setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
-    setMetaTag('meta[property="og:image"]', 'property', 'og:image', fullImageUrl);
+    setMetaTag('meta[property="og:type"]', 'property', 'og:type', head.ogType);
+    setMetaTag('meta[property="og:url"]', 'property', 'og:url', head.ogUrl);
+    setMetaTag('meta[property="og:title"]', 'property', 'og:title', head.ogTitle);
+    setMetaTag('meta[property="og:description"]', 'property', 'og:description', head.ogDescription);
+    setMetaTag('meta[property="og:image"]', 'property', 'og:image', head.ogImage);
 
-    // 6. Twitter / X Cards
     setMetaTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
-    setMetaTag('meta[name="twitter:url"]', 'name', 'twitter:url', canonicalUrl);
-    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', formattedTitle);
-    setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
-    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', fullImageUrl);
+    setMetaTag('meta[name="twitter:url"]', 'name', 'twitter:url', head.ogUrl);
+    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', head.twitterTitle);
+    setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', head.twitterDescription);
+    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', head.ogImage);
 
-    // 7. Optional JSON-LD Structured Data
     let scriptTag = document.getElementById('dynamic-page-jsonld') as HTMLScriptElement | null;
-    if (jsonLd) {
+    if (head.jsonLd) {
       if (!scriptTag) {
         scriptTag = document.createElement('script');
         scriptTag.id = 'dynamic-page-jsonld';
         scriptTag.type = 'application/ld+json';
         document.head.appendChild(scriptTag);
       }
-      scriptTag.textContent = JSON.stringify(jsonLd);
+      scriptTag.textContent = JSON.stringify(head.jsonLd);
     } else if (scriptTag) {
       scriptTag.remove();
     }
-  }, [title, description, canonicalPath, image, type, jsonLd]);
+  }, [
+    head.title,
+    head.description,
+    head.canonicalUrl,
+    head.ogUrl,
+    head.ogTitle,
+    head.ogDescription,
+    head.ogImage,
+    head.ogType,
+    head.twitterTitle,
+    head.twitterDescription,
+    head.robots,
+    props.jsonLd,
+  ]);
 
   return null;
 };

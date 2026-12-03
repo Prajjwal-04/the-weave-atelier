@@ -124,6 +124,9 @@ export const sanitizeProductVariant = (v: any, index: number, productSlug: strin
 
 // Helper to get products stored in localStorage
 const getLocalProducts = (): Product[] => {
+  if (typeof localStorage === 'undefined') {
+    return INITIAL_PRODUCTS;
+  }
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {

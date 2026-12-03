@@ -5,6 +5,7 @@ import { ProductCard } from '../components/product/ProductCard';
 import { ArrowRight } from 'lucide-react';
 import { useInventory } from '../context/InventoryContext';
 import { SEO } from '../components/common/SEO';
+import { NotFoundPage } from './NotFoundPage';
 
 export const CollectionsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -12,14 +13,23 @@ export const CollectionsPage: React.FC = () => {
 
   // If slug is provided, show single collection
   if (slug) {
-    const currentCollection = COLLECTIONS.find((c) => c.slug === slug) || COLLECTIONS[0];
+    const currentCollection = COLLECTIONS.find((c) => c.slug === slug);
+    if (!currentCollection) {
+      return <NotFoundPage />;
+    }
     const collectionProducts = products.filter((p) => p.collectionSlug === currentCollection.slug);
+
+    const techniquesList = currentCollection.curatedTechniques.map((t) => t.toLowerCase());
+    const formattedTechniques =
+      techniquesList.length > 1
+        ? `${techniquesList.slice(0, -1).join(', ')} and ${techniquesList[techniquesList.length - 1]}`
+        : techniquesList[0] || 'handmade';
 
     return (
       <div className="pt-20 sm:pt-24 pb-20 bg-atelier-ivory min-h-screen">
         <SEO
-          title={`${currentCollection.name} Collection — Handcrafted Contemporary Rugs`}
-          description={`${currentCollection.description} Discover ${collectionProducts.length} bespoke contemporary rugs handcrafted in Bhadohi, India.`}
+          title={`${currentCollection.name}: Contemporary Rugs | PRASRI RUGS`}
+          description={`${currentCollection.description} Handcrafted in Bhadohi, India using ${formattedTechniques} construction; ships worldwide or made to custom size.`}
           canonicalPath={`/collections/${currentCollection.slug}`}
           image={currentCollection.heroImage}
         />
@@ -84,8 +94,8 @@ export const CollectionsPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-20 bg-atelier-ivory min-h-screen">
       <SEO
-        title="Curated Rug Collections — Contemporary Handmade Rugs"
-        description="Explore curated collections of contemporary handmade rugs: Modern Forms, Quiet Neutrals, Botanical Studies, Texture & Sculpture, Heritage Reimagined, and Hand-Knotted."
+        title="Curated Rug Collections | PRASRI RUGS"
+        description="Explore six contemporary rug collections handcrafted in Bhadohi, India using hand-knotted, hand-tufted, and flatweave wool techniques. Ships worldwide or made to custom size."
         canonicalPath="/collections"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

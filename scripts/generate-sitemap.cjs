@@ -71,7 +71,7 @@ async function generateSitemap() {
     console.error('Supabase query failed:', err);
   }
 
-  // Fallback to local json if Supabase failed
+  // Fallback to local cached JSON or src/data/products.ts if Supabase failed
   if (products.length === 0) {
     try {
       const localJson = path.resolve(__dirname, 'supabase_products.json');
@@ -81,6 +81,28 @@ async function generateSitemap() {
       }
     } catch (e) {
       console.warn('Could not read cached JSON:', e);
+    }
+  }
+
+  if (products.length === 0) {
+    try {
+      const tsPath = path.resolve(__dirname, '../src/data/products.ts');
+      const tsContent = fs.readFileSync(tsPath, 'utf-8')
+        .replace(/^import[^\n]*\n/, '')
+        .replace(/export const PRODUCTS[^=]*=\s*/, '')
+        .replace(/;\s*$/, '');
+      const localProducts = JSON.parse(tsContent);
+      products = localProducts
+        .map((p) => ({
+          name: p.name,
+          slug: p.slug,
+          updated_at: TODAY,
+          product_images: p.images || [],
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      console.log(`Loaded ${products.length} products from src/data/products.ts fallback.`);
+    } catch (e) {
+      console.warn('Could not read src/data/products.ts fallback:', e);
     }
   }
 
@@ -120,9 +142,10 @@ async function generateSitemap() {
 
     if (product.product_images && Array.isArray(product.product_images)) {
       for (const img of product.product_images.slice(0, 4)) {
-        if (img && img.url && img.url.startsWith('http')) {
+        if (img && img.url && (img.url.startsWith('http') || img.url.startsWith('/'))) {
+          const absoluteImgUrl = img.url.startsWith('http') ? img.url : `${BASE_URL}${img.url}`;
           xml += `    <image:image>
-      <image:loc>${escapeXml(img.url)}</image:loc>
+      <image:loc>${escapeXml(absoluteImgUrl)}</image:loc>
       <image:title>${escapeXml(product.name)} — Contemporary Handcrafted Rug</image:title>
     </image:image>\n`;
         }

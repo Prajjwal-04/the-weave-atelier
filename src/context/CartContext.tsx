@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { CartItem } from '../types';
 
 interface CartContextType {
@@ -23,41 +23,49 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>(() => {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [destinationCountry, setDestinationCountry] = useState<string>('India');
+  const hydratedRef = useRef(false);
+
+  useEffect(() => {
     try {
       const saved = localStorage.getItem('twa_cart');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.map((item: any) => ({
-            ...item,
-            priceUSD: Number(item.priceUSD) || 1500,
-            quantity: Number(item.quantity) || 1,
-            variantId: item.variantId || `var-${item.sku || Date.now()}`,
-            productImage: item.productImage || 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=1200&q=80',
-          }));
+          setItems(
+            parsed.map((item: any) => ({
+              ...item,
+              priceUSD: Number(item.priceUSD) || 1500,
+              quantity: Number(item.quantity) || 1,
+              variantId: item.variantId || `var-${item.sku || Date.now()}`,
+              productImage: item.productImage || 'https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=1200&q=80',
+            }))
+          );
         }
       }
     } catch (e) {
       console.error('Error parsing initial cart:', e);
     }
-    return [];
-  });
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [destinationCountry, setDestinationCountry] = useState<string>(() => {
-    const saved = localStorage.getItem('twa_shipping_country');
-    if (saved) return saved;
     try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      if (!tz.includes('Calcutta') && !tz.includes('Kolkata') && localStorage.getItem('twa_currency') === 'USD') {
-        return 'United States';
+      const savedCountry = localStorage.getItem('twa_shipping_country');
+      if (savedCountry) {
+        setDestinationCountry(savedCountry);
+      } else {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (!tz.includes('Calcutta') && !tz.includes('Kolkata') && localStorage.getItem('twa_currency') === 'USD') {
+          setDestinationCountry('United States');
+        }
       }
-    } catch (e) {}
-    return 'India';
-  });
+    } catch (_) {}
+
+    hydratedRef.current = true;
+  }, []);
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     try {
       localStorage.setItem('twa_cart', JSON.stringify(items));
     } catch (e) {
@@ -66,7 +74,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [items]);
 
   useEffect(() => {
-    localStorage.setItem('twa_shipping_country', destinationCountry);
+    if (!hydratedRef.current) return;
+    try {
+      localStorage.setItem('twa_shipping_country', destinationCountry);
+    } catch (_) {}
   }, [destinationCountry]);
 
   const openCart = () => setIsOpen(true);

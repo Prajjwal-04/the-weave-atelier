@@ -7,8 +7,8 @@ export const TheAtelierPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
-        title="The Atelier — Origin & Philosophy"
-        description="Learn the history and ethos of Prasri Rugs in Bhadohi, India. Merging generational hand-knotting traditions with contemporary architectural restraint."
+        title="The Atelier: Origin & Weaving Philosophy | PRASRI RUGS"
+        description="Discover the Prasri Rugs atelier in Bhadohi, India, crafting hand-knotted and hand-tufted rugs in undyed and mineral-dyed wool palettes. Available in standard or custom sizes with worldwide delivery."
         canonicalPath="/the-atelier"
         image="/images/atelier/the-atelier-studio.jpg"
       />

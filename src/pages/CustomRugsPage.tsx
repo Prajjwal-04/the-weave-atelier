@@ -98,8 +98,8 @@ export const CustomRugsPage: React.FC = () => {
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
-        title="Custom Sizing & Bespoke Rug Studio"
-        description="Commission a bespoke handmade rug tailored to your architectural dimensions. Custom size calculator, yarn swatches, and direct loom weaving in Bhadohi."
+        title="Bespoke Custom Rugs, Made in Bhadohi | PRASRI RUGS"
+        description="Commission bespoke hand-knotted, hand-tufted, or flatweave rugs in blended wool, pure wool, and botanical silk tailored to your size and palette in Bhadohi, India. Ships worldwide by insured air courier."
         canonicalPath="/custom-rugs"
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

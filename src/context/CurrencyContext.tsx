@@ -23,25 +23,10 @@ export interface CurrencyContextType {
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [rates, setRates] = useState<Record<Currency, CurrencyRate>>(() => {
-    const cached = getCachedRates();
-    return cached ? cached.rates : DEFAULT_CURRENCY_RATES;
-  });
-
+  const [rates, setRates] = useState<Record<Currency, CurrencyRate>>(DEFAULT_CURRENCY_RATES);
   const [isLoadingRates, setIsLoadingRates] = useState<boolean>(false);
-  const [lastUpdated, setLastUpdated] = useState<string | null>(() => {
-    const cached = getCachedRates();
-    return cached ? cached.lastUpdated : null;
-  });
-
-  const [currency, setCurrencyState] = useState<Currency>(() => {
-    const saved = localStorage.getItem('twa_currency');
-    if (saved && saved !== 'USD' && DEFAULT_CURRENCY_RATES[saved as Currency]) {
-      return saved as Currency;
-    }
-    // Always default to INR
-    return 'INR';
-  });
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  const [currency, setCurrencyState] = useState<Currency>('INR');
 
   const refreshRates = useCallback(async () => {
     setIsLoadingRates(true);
@@ -57,9 +42,18 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem('twa_currency');
+      if (saved && saved !== 'USD' && DEFAULT_CURRENCY_RATES[saved as Currency]) {
+        setCurrencyState(saved as Currency);
+      }
+    } catch (_) {}
+
     const cached = getCachedRates();
-    // If no valid cache exists or cache is expired, fetch immediately
-    if (!cached) {
+    if (cached) {
+      setRates(cached.rates);
+      setLastUpdated(cached.lastUpdated);
+    } else {
       refreshRates();
     }
   }, [refreshRates]);
