@@ -38,7 +38,7 @@ const FeaturedCardItem: React.FC<FeaturedCardItemProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [isToggled, setIsToggled] = useState(false);
   const [hasHoveredOnce, setHasHoveredOnce] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(true);
 
   const startingPrice = product.variants[0]?.priceUSD || 0;
   const primaryImage = getCardImageUrl(product.images[0]?.url);
@@ -106,7 +106,6 @@ const FeaturedCardItem: React.FC<FeaturedCardItemProps> = ({
               !isLoaded ? 'opacity-0' : isActive ? 'opacity-0 scale-105' : 'opacity-100 scale-100'
             }`}
             loading={idx < 2 ? 'eager' : 'lazy'}
-            fetchPriority={idx < 2 ? 'high' : 'auto'}
             decoding="async"
           />
 

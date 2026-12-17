@@ -222,12 +222,33 @@ export const ShopPage: React.FC = () => {
     };
   }, [searchQuery, selectedCollection, selectedTechnique, selectedAvailability]);
 
+  const shopJsonLd = useMemo(() => {
+    if (hasActiveFilters) return undefined;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Shop Contemporary Handmade Rugs — Prasri Rugs',
+      url: 'https://www.prasrirugs.com/shop',
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: filteredProducts.length,
+        itemListElement: filteredProducts.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `https://www.prasrirugs.com/product/${p.slug}`,
+          name: p.name,
+        })),
+      },
+    };
+  }, [hasActiveFilters, filteredProducts]);
+
   return (
     <div className="pt-20 sm:pt-24 pb-20 bg-atelier-ivory min-h-screen">
       <SEO
         title={seoTitle}
         description={seoDescription}
         canonicalPath={seoCanonical}
+        jsonLd={shopJsonLd}
       />
       <div ref={catalogTopRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Page Header */}

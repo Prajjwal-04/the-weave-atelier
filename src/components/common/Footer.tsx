@@ -186,6 +186,21 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/collections/botanical-studies" className="text-atelier-parchment/80 hover:text-white transition-colors">
+                  Botanical Studies
+                </Link>
+              </li>
+              <li>
+                <Link to="/collections/texture-sculpture" className="text-atelier-parchment/80 hover:text-white transition-colors">
+                  Texture & Sculpture
+                </Link>
+              </li>
+              <li>
+                <Link to="/collections/heritage-reimagined" className="text-atelier-parchment/80 hover:text-white transition-colors">
+                  Heritage Reimagined
+                </Link>
+              </li>
+              <li>
                 <Link to="/collections/hand-knotted-collection" className="text-atelier-parchment/80 hover:text-white transition-colors">
                   Hand-Knotted
                 </Link>

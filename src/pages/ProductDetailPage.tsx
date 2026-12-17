@@ -109,7 +109,7 @@ export const ProductDetailPage: React.FC = () => {
 
   const { addToCart, closeCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, convertPrice, currency } = useCurrency();
 
   // Legacy URL redirection map for Google Search Console & bookmarked links
   useEffect(() => {
@@ -296,11 +296,27 @@ export const ProductDetailPage: React.FC = () => {
     setOpenAccordion((prev) => (prev === id ? null : id));
   };
 
-  // Related products from same collection or technique
-  const relatedProducts = (products || []).filter((p) => product && p.id !== product.id).slice(0, 4);
+  // Related products: distribute cross-links across same-collection and catalog siblings deterministically
+  const relatedProducts = useMemo(() => {
+    if (!product || !products || products.length <= 1) return [];
+    const currentIdx = Math.max(0, products.findIndex((p) => p.id === product.id));
+    const rotated = [
+      ...products.slice(currentIdx + 1),
+      ...products.slice(0, currentIdx),
+    ];
+    const sameCollection = rotated.filter((p) => p.collectionSlug === product.collectionSlug);
+    const sameTechnique = rotated.filter(
+      (p) => p.collectionSlug !== product.collectionSlug && p.technique === product.technique
+    );
+    const remaining = rotated.filter(
+      (p) => p.collectionSlug !== product.collectionSlug && p.technique !== product.technique
+    );
+    return [...sameCollection, ...sameTechnique, ...remaining].slice(0, 4);
+  }, [product, products]);
 
   const materialLabel = product.material === '100% Pure Wool' ? 'Pure Wool' : 'Wool';
   const hasVisiblePrice = typeof activeVariant.priceUSD === 'number' && activeVariant.priceUSD > 0;
+  const visibleOfferPrice = hasVisiblePrice ? convertPrice(activeVariant.priceUSD) : 0;
   const productJsonLd: Record<string, any> = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
@@ -315,12 +331,12 @@ export const ProductDetailPage: React.FC = () => {
     },
   };
 
-  if (hasVisiblePrice) {
+  if (hasVisiblePrice && visibleOfferPrice > 0) {
     productJsonLd.offers = {
       '@type': 'Offer',
       url: `https://www.prasrirugs.com/product/${product.slug}`,
-      priceCurrency: 'USD',
-      price: activeVariant.priceUSD,
+      priceCurrency: currency,
+      price: visibleOfferPrice,
       availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
       itemCondition: 'https://schema.org/NewCondition',
     };

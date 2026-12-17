@@ -25,6 +25,24 @@ export const CollectionsPage: React.FC = () => {
         ? `${techniquesList.slice(0, -1).join(', ')} and ${techniquesList[techniquesList.length - 1]}`
         : techniquesList[0] || 'handmade';
 
+    const collectionJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: `${currentCollection.name} — Prasri Rugs`,
+      description: `${currentCollection.description} Handcrafted in Bhadohi, India using ${formattedTechniques} construction; ships worldwide or made to custom size.`,
+      url: `https://www.prasrirugs.com/collections/${currentCollection.slug}`,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: collectionProducts.length,
+        itemListElement: collectionProducts.map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `https://www.prasrirugs.com/product/${p.slug}`,
+          name: p.name,
+        })),
+      },
+    };
+
     return (
       <div className="pt-20 sm:pt-24 pb-20 bg-atelier-ivory min-h-screen">
         <SEO
@@ -32,6 +50,7 @@ export const CollectionsPage: React.FC = () => {
           description={`${currentCollection.description} Handcrafted in Bhadohi, India using ${formattedTechniques} construction; ships worldwide or made to custom size.`}
           canonicalPath={`/collections/${currentCollection.slug}`}
           image={currentCollection.heroImage}
+          jsonLd={collectionJsonLd}
         />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}

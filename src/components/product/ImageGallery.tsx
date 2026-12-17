@@ -61,13 +61,18 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, productName 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-  const [isMainLoaded, setIsMainLoaded] = useState(false);
+  const [isMainLoaded, setIsMainLoaded] = useState(true);
+  const hasMountedRef = React.useRef(false);
 
   // Touch swipe support for mobile
   const touchStartX = React.useRef(0);
   const touchEndX = React.useRef(0);
 
   React.useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
     setIsMainLoaded(false);
   }, [selectedIndex]);
 
