@@ -93,7 +93,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             src={primaryImage}
             srcSet={primarySrcSet || undefined}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            alt={product.name}
+            alt={`${product.name} — ${product.technique} ${product.material} rug`}
             onLoad={() => setIsLoaded(true)}
             className={`w-full h-full object-cover object-center transition-all duration-700 ease-out ${
               !isLoaded ? 'opacity-0' : isActive ? 'opacity-0 scale-105' : 'opacity-100 scale-100'

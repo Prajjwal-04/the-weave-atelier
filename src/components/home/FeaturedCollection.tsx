@@ -98,7 +98,7 @@ const FeaturedCardItem: React.FC<FeaturedCardItemProps> = ({
             src={primaryImage}
             srcSet={primarySrcSet || undefined}
             sizes="(max-width: 640px) 80vw, (max-width: 1024px) 35vw, 310px"
-            alt={product.name}
+            alt={`${product.name} — ${product.technique} ${product.material} rug`}
             draggable={false}
             onDragStart={(e) => e.preventDefault()}
             onLoad={() => setIsLoaded(true)}

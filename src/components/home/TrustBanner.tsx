@@ -42,9 +42,9 @@ export const TrustBanner: React.FC = () => {
                 className="space-y-2 text-center sm:text-left last:col-span-2 md:last:col-span-1 last:max-w-xs last:mx-auto md:last:max-w-none"
               >
                 <Icon size={20} className="text-atelier-agedgold mx-auto sm:mx-0" strokeWidth={1.5} />
-                <h4 className="font-serif text-base text-atelier-softblack font-medium">
+                <h3 className="font-serif text-base text-atelier-softblack font-medium">
                   {p.title}
-                </h4>
+                </h3>
                 <p className="text-[11px] text-atelier-charcoal/80 font-light leading-relaxed">
                   {p.desc}
                 </p>

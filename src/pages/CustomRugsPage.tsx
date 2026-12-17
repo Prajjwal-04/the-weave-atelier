@@ -95,12 +95,40 @@ export const CustomRugsPage: React.FC = () => {
     { num: '07', title: 'International delivery', desc: 'Insured air courier dispatch directly to your doorstep.' },
   ];
 
+  const customServiceJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        name: 'Bespoke Custom Rug Weaving',
+        serviceType: 'Custom Hand-Knotted, Hand-Tufted & Flatweave Rugs',
+        provider: {
+          '@type': 'Organization',
+          name: 'Prasri Rugs',
+          url: 'https://www.prasrirugs.com',
+        },
+        areaServed: 'Worldwide',
+        url: 'https://www.prasrirugs.com/custom-rugs',
+        description:
+          'Custom-sized handmade rugs woven knot-by-knot or hand-tufted in Bhadohi, India in blended wool, pure wool, and botanical silk with worldwide insured air delivery.',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.prasrirugs.com/' },
+          { '@type': 'ListItem', position: 2, name: 'Custom Rugs', item: 'https://www.prasrirugs.com/custom-rugs' },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
         title="Bespoke Custom Rugs, Made in Bhadohi | PRASRI RUGS"
         description="Commission bespoke hand-knotted, hand-tufted, or flatweave rugs in blended wool, pure wool, and botanical silk tailored to your size and palette in Bhadohi, India. Ships worldwide by insured air courier."
         canonicalPath="/custom-rugs"
+        jsonLd={customServiceJsonLd}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero Banner */}

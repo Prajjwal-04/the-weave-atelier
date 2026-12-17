@@ -2,8 +2,8 @@ import React from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { JOURNAL_ARTICLES } from '../data/journal';
 import { Clock, ArrowRight, ArrowLeft, BookOpen, HelpCircle } from 'lucide-react';
-import { AtelierFaqSection } from '../components/editorial/AtelierFaqSection';
-import { SEO } from '../components/common/SEO';
+import { AtelierFaqSection, FAQ_DATA } from '../components/editorial/AtelierFaqSection';
+import { SEO, toAbsoluteUrl } from '../components/common/SEO';
 import { NotFoundPage } from './NotFoundPage';
 
 export const JournalPage: React.FC = () => {
@@ -19,6 +19,45 @@ export const JournalPage: React.FC = () => {
     }
     const otherArticles = JOURNAL_ARTICLES.filter((a) => a.id !== article.id);
 
+    const articleJsonLd = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Article',
+          headline: article.title,
+          description: article.excerpt,
+          image: toAbsoluteUrl(article.heroImage),
+          author: {
+            '@type': 'Organization',
+            name: 'Prasri Rugs',
+            url: 'https://www.prasrirugs.com',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Prasri Rugs',
+            logo: {
+              '@type': 'ImageObject',
+              url: 'https://www.prasrirugs.com/images/prasri-medallion.jpg',
+            },
+          },
+          mainEntityOfPage: `https://www.prasrirugs.com/journal/${article.slug}`,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.prasrirugs.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Journal', item: 'https://www.prasrirugs.com/journal' },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: article.title,
+              item: `https://www.prasrirugs.com/journal/${article.slug}`,
+            },
+          ],
+        },
+      ],
+    };
+
     return (
       <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
         <SEO
@@ -27,6 +66,7 @@ export const JournalPage: React.FC = () => {
           canonicalPath={`/journal/${article.slug}`}
           image={article.heroImage}
           type="article"
+          jsonLd={articleJsonLd}
         />
         <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Back link & Category */}
@@ -90,12 +130,31 @@ export const JournalPage: React.FC = () => {
             ))}
           </div>
 
-          {/* Author attribution */}
-          <div className="max-w-2xl mx-auto pt-8 border-t border-atelier-parchment text-xs text-atelier-taupe flex items-center justify-between">
-            <div>Prasri Rugs Journal · Bhadohi, India</div>
-            <Link to="/shop" className="hover:underline text-atelier-softblack">
-              Explore Handmade Rugs →
-            </Link>
+          {/* Author attribution & Topical Internal Links */}
+          <div className="max-w-2xl mx-auto pt-8 border-t border-atelier-parchment space-y-4">
+            <div className="text-xs text-atelier-taupe flex flex-wrap items-center justify-between gap-2">
+              <div>Prasri Rugs Journal · Bhadohi, India</div>
+              <Link to="/shop" className="hover:underline text-atelier-softblack font-medium">
+                Explore All Handmade Rugs →
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-2 text-[11px]">
+              <Link to="/collections/hand-knotted-collection" className="px-3 py-1.5 bg-atelier-cream border border-atelier-parchment text-atelier-charcoal hover:border-atelier-softblack transition-colors">
+                Hand-Knotted Collection
+              </Link>
+              <Link to="/collections/modern-forms" className="px-3 py-1.5 bg-atelier-cream border border-atelier-parchment text-atelier-charcoal hover:border-atelier-softblack transition-colors">
+                Modern Forms
+              </Link>
+              <Link to="/collections/quiet-neutrals" className="px-3 py-1.5 bg-atelier-cream border border-atelier-parchment text-atelier-charcoal hover:border-atelier-softblack transition-colors">
+                Quiet Neutrals
+              </Link>
+              <Link to="/custom-rugs" className="px-3 py-1.5 bg-atelier-cream border border-atelier-parchment text-atelier-charcoal hover:border-atelier-softblack transition-colors">
+                Bespoke Custom Rugs
+              </Link>
+              <Link to="/size-guide" className="px-3 py-1.5 bg-atelier-cream border border-atelier-parchment text-atelier-charcoal hover:border-atelier-softblack transition-colors">
+                Rug Size Guide
+              </Link>
+            </div>
           </div>
 
           {/* More Articles */}
@@ -133,12 +192,26 @@ export const JournalPage: React.FC = () => {
   }
 
   // Journal Index
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ_DATA.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <div className="pt-20 sm:pt-24 pb-24 bg-atelier-ivory min-h-screen">
       <SEO
         title="The Journal & Atelier Inquiries | PRASRI RUGS"
         description="Essays on Bhadohi hand-knotted and hand-tufted carpet craft, natural wool fibers, rug sizing principles, and atelier FAQs. Ships worldwide."
         canonicalPath="/journal"
+        jsonLd={faqJsonLd}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="border-b border-atelier-parchment pb-8 max-w-3xl">

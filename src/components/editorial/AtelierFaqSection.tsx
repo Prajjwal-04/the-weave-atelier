@@ -9,7 +9,7 @@ interface FaqItem {
   answer: string;
 }
 
-const FAQ_DATA: FaqItem[] = [
+export const FAQ_DATA: FaqItem[] = [
   {
     id: 'craft-1',
     category: 'craft',

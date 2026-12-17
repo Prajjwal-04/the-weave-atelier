@@ -317,30 +317,139 @@ export const ProductDetailPage: React.FC = () => {
   const materialLabel = product.material === '100% Pure Wool' ? 'Pure Wool' : 'Wool';
   const hasVisiblePrice = typeof activeVariant.priceUSD === 'number' && activeVariant.priceUSD > 0;
   const visibleOfferPrice = hasVisiblePrice ? convertPrice(activeVariant.priceUSD) : 0;
-  const productJsonLd: Record<string, any> = {
-    '@context': 'https://schema.org/',
+  const paletteLabel = formatProductPalette(product.colors);
+  const internationalShippingConverted = convertPrice(product.shippingInternationalUSD ?? 120);
+
+  const productEntity: Record<string, any> = {
     '@type': 'Product',
     name: product.name,
     description: product.description,
     image: (product.images || []).map((img) => toAbsoluteUrl(img.url)),
     material: product.materialComposition || product.material,
     sku: activeVariant.sku,
+    category: 'Home & Garden > Decor > Rugs',
+    countryOfOrigin: {
+      '@type': 'Country',
+      name: 'India',
+    },
     brand: {
       '@type': 'Brand',
       name: 'Prasri Rugs',
     },
   };
 
+  if (paletteLabel) {
+    productEntity.color = paletteLabel;
+  }
+  if (activeVariant.dimensionsFt || activeVariant.size) {
+    productEntity.size = activeVariant.dimensionsFt || activeVariant.size;
+  }
+
   if (hasVisiblePrice && visibleOfferPrice > 0) {
-    productJsonLd.offers = {
+    productEntity.offers = {
       '@type': 'Offer',
       url: `https://www.prasrirugs.com/product/${product.slug}`,
       priceCurrency: currency,
       price: visibleOfferPrice,
+      priceValidUntil: '2027-12-31',
       availability: isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
       itemCondition: 'https://schema.org/NewCondition',
+      shippingDetails: [
+        {
+          '@type': 'OfferShippingDetails',
+          shippingRate: {
+            '@type': 'MonetaryAmount',
+            value: 0,
+            currency,
+          },
+          shippingDestination: {
+            '@type': 'DefinedRegion',
+            addressCountry: 'IN',
+          },
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: {
+              '@type': 'QuantitativeValue',
+              minValue: activeVariant.isReadyToShip ? 1 : 14,
+              maxValue: activeVariant.isReadyToShip ? 2 : 28,
+              unitCode: 'DAY',
+            },
+            transitTime: {
+              '@type': 'QuantitativeValue',
+              minValue: 2,
+              maxValue: 4,
+              unitCode: 'DAY',
+            },
+          },
+        },
+        {
+          '@type': 'OfferShippingDetails',
+          shippingRate: {
+            '@type': 'MonetaryAmount',
+            value: internationalShippingConverted,
+            currency,
+          },
+          shippingDestination: [
+            { '@type': 'DefinedRegion', addressCountry: 'US' },
+            { '@type': 'DefinedRegion', addressCountry: 'GB' },
+            { '@type': 'DefinedRegion', addressCountry: 'CA' },
+            { '@type': 'DefinedRegion', addressCountry: 'AU' },
+            { '@type': 'DefinedRegion', addressCountry: 'DE' },
+            { '@type': 'DefinedRegion', addressCountry: 'FR' },
+          ],
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: {
+              '@type': 'QuantitativeValue',
+              minValue: activeVariant.isReadyToShip ? 2 : 21,
+              maxValue: activeVariant.isReadyToShip ? 4 : 42,
+              unitCode: 'DAY',
+            },
+            transitTime: {
+              '@type': 'QuantitativeValue',
+              minValue: 5,
+              maxValue: 7,
+              unitCode: 'DAY',
+            },
+          },
+        },
+      ],
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: ['IN', 'US', 'GB', 'CA', 'AU', 'DE', 'FR'],
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 14,
+        returnMethod: 'https://schema.org/ReturnByMail',
+        returnFees: 'https://schema.org/ReturnShippingFees',
+      },
     };
   }
+
+  const productJsonLd: Record<string, any> = {
+    '@context': 'https://schema.org/',
+    '@graph': [
+      productEntity,
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.prasrirugs.com/' },
+          { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://www.prasrirugs.com/shop' },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: product.collection,
+            item: `https://www.prasrirugs.com/collections/${product.collectionSlug}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: product.name,
+            item: `https://www.prasrirugs.com/product/${product.slug}`,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="pt-20 sm:pt-24 pb-20 bg-atelier-ivory min-h-screen">
@@ -737,9 +846,9 @@ export const ProductDetailPage: React.FC = () => {
         {/* Complete the Space: Related Rugs */}
         <div className="pt-16">
           <div className="flex items-baseline justify-between mb-8">
-            <h3 className="font-serif text-2xl text-atelier-softblack font-light">
+            <h2 className="font-serif text-2xl text-atelier-softblack font-light">
               Complementary Works from the <span className="italic font-normal text-atelier-agedgold">Atelier</span>
-            </h3>
+            </h2>
             <Link to="/shop" className="text-xs text-atelier-taupe hover:text-black underline uppercase tracking-wider">
               View Catalog
             </Link>

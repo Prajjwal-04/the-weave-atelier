@@ -27,20 +27,37 @@ export const CollectionsPage: React.FC = () => {
 
     const collectionJsonLd = {
       '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: `${currentCollection.name} — Prasri Rugs`,
-      description: `${currentCollection.description} Handcrafted in Bhadohi, India using ${formattedTechniques} construction; ships worldwide or made to custom size.`,
-      url: `https://www.prasrirugs.com/collections/${currentCollection.slug}`,
-      mainEntity: {
-        '@type': 'ItemList',
-        numberOfItems: collectionProducts.length,
-        itemListElement: collectionProducts.map((p, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          url: `https://www.prasrirugs.com/product/${p.slug}`,
-          name: p.name,
-        })),
-      },
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: `${currentCollection.name} — Prasri Rugs`,
+          description: `${currentCollection.description} Handcrafted in Bhadohi, India using ${formattedTechniques} construction; ships worldwide or made to custom size.`,
+          url: `https://www.prasrirugs.com/collections/${currentCollection.slug}`,
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: collectionProducts.length,
+            itemListElement: collectionProducts.map((p, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              url: `https://www.prasrirugs.com/product/${p.slug}`,
+              name: p.name,
+            })),
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.prasrirugs.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Collections', item: 'https://www.prasrirugs.com/collections' },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: currentCollection.name,
+              item: `https://www.prasrirugs.com/collections/${currentCollection.slug}`,
+            },
+          ],
+        },
+      ],
     };
 
     return (
